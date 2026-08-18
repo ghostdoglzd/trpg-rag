@@ -16,7 +16,9 @@
 ## 版权与许可
 
 - **代码**：本项目的 RAG 引擎（`core/`、`service/`、`interfaces/`、`app/` 等）为独立创作，采用 **MIT** 许可，见 [LICENSE](LICENSE)。
-- **示例规则书**：`data/` 下的《明日方舟 TRPG 规则书》为粉丝同人作品（作者：Daniel 扭蛋），采用 **CC BY-NC-SA 4.0** 许可，**禁止商业用途**，使用详见 [LICENSES/ARKNIGHTS.md](LICENSES/ARKNIGHTS.md)。
+- **示例规则书**：`data/` 下的规则书均为粉丝同人作品，采用 **CC BY-NC-SA 4.0** 许可，**禁止商业用途**：
+  - 《明日方舟 TRPG 规则书 v0.36》（作者：Daniel 扭蛋），使用详见 [LICENSES/ARKNIGHTS.md](LICENSES/ARKNIGHTS.md)
+  - 《行于泰拉-明日方舟TRPG核心规则书 v0.3》（主创：泰拉旅社编辑组），使用详见 [LICENSES/XINGYUTAILA.md](LICENSES/XINGYUTAILA.md)
 - **其他规则书**：您自行准备的规则书（如 COC7、忍神等）版权归原作者所有，请勿上传到公开仓库。仅使用有明确开放许可的规则书作为示例数据。
 
 ## 声明
@@ -31,7 +33,7 @@ ruleReader/
 ├── requirements.txt     # 依赖
 ├── LICENSE              # 代码开源许可证
 ├── AI-DECLARATION.md    # AI 辅助编码声明
-├── LICENSES/            # 示例数据许可声明
+├── LICENSES/            # 示例数据许可声明（ARKNIGHTS/XINGYUTAILA）
 ├── core/                # 核心逻辑
 │   ├── pdf_loader.py    #   解析
 │   ├── chunker.py       #   分块
@@ -45,7 +47,7 @@ ruleReader/
 ├── app/                 # Streamlit Web 前端demo
 ├── benchmarks/          # 测试集
 ├── script/              # 测试脚本
-├── data/                # 规则书 PDF（示例为 CC 许可的明日方舟TRPG）
+├── data/                # 规则书 PDF（示例为 CC 许可的明日方舟TRPG/行于泰拉）
 └── faiss_index/         # 生成的向量库
 ```
 
