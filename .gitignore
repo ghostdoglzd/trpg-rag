@@ -1,0 +1,40 @@
+# 临时输出文件（调试/测试产生的）
+out.txt
+err.txt
+*_out.txt
+*_err.txt
+*_e.txt
+*.log
+flowchart*.md
+*.tmp
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 环境变量（含敏感 API key，严禁提交）
+.env
+.env.*
+!.env.example
+*.env
+
+# 密钥/证书类敏感文件
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# 临时目录
+tmp/
+temp/
+*.pyc
+
+# 向量库/索引产物（构建生成，不提交）
+faiss_index/
+*.db
+*.sqlite3

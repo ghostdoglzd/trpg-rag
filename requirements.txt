@@ -1,0 +1,32 @@
+# TRPG 规则书 RAG —— Python 依赖
+# 安装：uv pip install -r requirements.txt
+# Python 3.11+
+
+# ---- 解析 ----
+pymupdf>=1.24          # PDF 解析（PyMuPDF）
+
+# ---- 检索与索引 ----
+numpy>=1.26
+rank-bm25>=0.2.2       # BM25 关键词检索
+faiss-cpu>=1.8.0       # FAISS 向量索引（CPU 版，Windows 推荐）
+
+# ---- 嵌入 / LLM（OpenAI 兼容接口） ----
+langchain-openai>=0.1.0   # OpenAIEmbeddings / ChatOpenAI（硅基流动、DeepSeek）
+
+# ---- 网络 ----
+requests>=2.31         # Reranker API 调用
+
+# ---- 配置 ----
+python-dotenv>=1.0     # .env 环境变量加载
+
+# ---- HTTP API ----
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.6
+
+# ---- MCP Server ----
+mcp>=1.2
+
+# ---- Web 前端（可选） ----
+streamlit>=1.32
+pandas>=2.0
