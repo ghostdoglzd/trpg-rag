@@ -1,0 +1,26 @@
+{
+  "_comment": "模组《多索雷斯狂欢节pro》RAG 检索测试集。expected 为期望命中的剧情阶段（stage），用于防剧透断言：玩家在该阶段检索时，结果不得出现后续阶段内容。",
+  "book": "多索雷斯狂欢节pro",
+  "plot_stages": ["导入", "第一场", "第二场", "第三场", "结局"],
+  "queries": [
+    { "query": "玩家扮演的角色由谁招募", "expected": ["玩家的角色身份"], "category": "PL" },
+    { "query": "玩家参加多索雷斯大奖赛的目的是什么", "expected": ["玩家的角色身份"], "category": "PL" },
+    { "query": "多索雷斯狂欢节发生在哪一年", "expected": ["玩家可以了解的模组背景"], "category": "背景" },
+    { "query": "潘乔事件和马特奥事件是什么", "expected": ["玩家可以了解的模组背景"], "category": "背景" },
+    { "query": "模组的PC人数和预计时长是多少", "expected": ["合订本"], "category": "信息" },
+    { "query": "莱塔文娱的前身是什么", "expected": ["原创背景内容"], "category": "真相" },
+    { "query": "辛嘉斯王朝遭遇了什么", "expected": ["故事背景"], "category": "背景" },
+    { "query": "大奖赛分为哪三个比赛项目", "expected": ["比赛流程"], "category": "流程" },
+    { "query": "大奖赛采取什么计分制度", "expected": ["比赛流程"], "category": "流程" },
+    { "query": "开幕式在哪一天几点举行", "expected": ["导入"], "category": "开场" },
+    { "query": "玩家的任务之一是查清谁的底细", "expected": ["导入"], "category": "真相" },
+    { "query": "第一场比赛在哪个场地进行", "expected": ["第一场"], "category": "场景" },
+    { "query": "第一场在哪里可以自由RP认识ICET", "expected": ["第一场"], "category": "场景" },
+    { "query": "第二赛程的起点在哪里", "expected": ["第二场"], "category": "真相" },
+    { "query": "汉娜在多索雷斯邀请玩家做什么", "expected": ["第二场"], "category": "NPC" },
+    { "query": "玩家在第三场醒来时发现自己被怎么了", "expected": ["第三场"], "category": "危机" },
+    { "query": "第三场玩家如何挣脱束缚", "expected": ["第三场"], "category": "解法" },
+    { "query": "结局一再见重逢有什么标志", "expected": ["结局"], "category": "结局" },
+    { "query": "蕾娜·莱塔这个NPC有什么特点", "expected": ["NPC"], "category": "NPC" }
+  ]
+}

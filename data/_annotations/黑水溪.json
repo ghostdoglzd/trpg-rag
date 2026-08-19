@@ -1,0 +1,26 @@
+{
+  "book": "[COC模组翻译]黑水溪-Blackwater Creek",
+  "annotations": {
+    "SCENES-01_C01": {
+      "expose_to_player": false,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-04_C08": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [
+        {
+          "id": "c1_check_1",
+          "type": "check",
+          "desc": "话中可能",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
+      "note": ""
+    }
+  }
+}

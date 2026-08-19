@@ -3,11 +3,14 @@
 
 设计目标：适配「任意 TRPG 规则书」，支持多规则书独立索引。
 
-存储结构（每本规则书一个目录，位于 index_dir/<safe_name>/）：
+存储结构（每本规则书一个目录，位于 index_dir/<内容类型>/<safe_name>/）：
   - faiss.index   : FAISS 向量索引（持久化）
   - chunks.json   : chunk 的 id / text / metadata（与 FAISS 行号对应）
   - bm25.json     : BM25 索引（纯 Python，JSON 持久化）
   - meta.json     : 规则书元信息
+
+内容类型（rulebook/module）决定索引存放在 faiss_index/rulebooks/ 还是
+faiss_index/modules/ 下；各自维护独立的 _books.json 注册表。
 
 注：向量存储选用 FAISS（Windows 兼容性好、稳定）。
     （曾尝试 chromadb，但其 hnswlib 在 Windows 上大批量 add 会段错误，故弃用。）
@@ -21,7 +24,7 @@ from typing import List, Optional
 import numpy as np
 from rank_bm25 import BM25Okapi
 
-from config import EmbedConfig, RAGConfig
+from config import ContentType, EmbedConfig, RAGConfig
 from core.chunker import Chunk, ChunkResult
 
 
@@ -124,11 +127,13 @@ def _to_float32(embeddings: List[List[float]]) -> np.ndarray:
 class IndexBuilder:
     """负责把一本规则书的分块结果写入 FAISS + BM25。"""
 
-    def __init__(self, config: RAGConfig):
+    def __init__(self, config: RAGConfig,
+                 content_type: str = ContentType.RULEBOOK):
         self.config = config
+        self.content_type = content_type
 
     def _book_dir(self, book_name: str) -> Path:
-        return Path(self.config.index_dir) / to_safe_dir_name(book_name)
+        return self.config.book_index_dir(self.content_type, to_safe_dir_name(book_name))
 
     def build(self, book_name: str, chunk_result: ChunkResult,
               source_pdf: Optional[str] = None) -> dict:
@@ -167,18 +172,22 @@ class IndexBuilder:
         faiss.write_index(index, str(book_dir / "faiss.index"))
 
         # 保存 chunk 元数据（与 FAISS 行号一一对应）
-        chunk_records = [
-            {
+        parent_ids = {p.id for p in chunk_result.parents}
+        chunk_records = []
+        for c in all_chunks:
+            rec = {
                 "id": c.id,
                 "text": c.text,
                 "page": c.page,
                 "chapter": c.chapter or "",
                 "section": c.section or "",
                 "parent_id": c.parent_id or "",
-                "is_parent": c.id in {p.id for p in chunk_result.parents},
+                "is_parent": c.id in parent_ids,
             }
-            for c in all_chunks
-        ]
+            # 携带额外元数据（模组等特殊内容类型：scene/stage/conditions 等）
+            if c.meta:
+                rec["meta"] = c.meta
+            chunk_records.append(rec)
         (book_dir / "chunks.json").write_text(
             json.dumps(chunk_records, ensure_ascii=False), encoding="utf-8"
         )
@@ -203,25 +212,28 @@ class IndexBuilder:
 
     def _save_book_meta(self, book_name: str, chunk_result: ChunkResult,
                         source_pdf: Optional[str] = None) -> None:
-        """保存规则书元信息（书名 -> 目录名 映射等）。"""
-        meta_path = Path(self.config.index_dir) / "_books.json"
+        """保存规则书元信息（书名 -> 目录名 映射等），写入对应内容类型的注册表。"""
+        meta_path = self.config.index_subdir(self.content_type) / "_books.json"
         if meta_path.exists():
             books = json.loads(meta_path.read_text(encoding="utf-8"))
         else:
             books = {}
         books[book_name] = {
+            "type": self.content_type,
             "dir": to_safe_dir_name(book_name),
             "chunks": len(chunk_result.chunks),
             "parents": len(chunk_result.parents),
             "source_pdf": source_pdf or "",  # 源 PDF 路径（删除时清理原文用）
         }
+        meta_path.parent.mkdir(parents=True, exist_ok=True)
         meta_path.write_text(json.dumps(books, ensure_ascii=False, indent=2),
                              encoding="utf-8")
 
 
-def list_books(config: RAGConfig) -> dict:
-    """列出所有已建索引的规则书。"""
-    meta_path = Path(config.index_dir) / "_books.json"
+def list_books(config: RAGConfig,
+               content_type: str = ContentType.RULEBOOK) -> dict:
+    """列出某内容类型下所有已建索引的规则书/模组。"""
+    meta_path = config.index_subdir(content_type) / "_books.json"
     if not meta_path.exists():
         return {}
     return json.loads(meta_path.read_text(encoding="utf-8"))

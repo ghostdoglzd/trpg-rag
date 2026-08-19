@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from config import RAGConfig
+from config import ContentType, RAGConfig
 from core.chunker import ChunkResult, chunk_book
 from core.indexer import IndexBuilder, list_books, to_safe_dir_name
 from core.pdf_loader import BookProfile, parse_pdf
@@ -46,21 +46,28 @@ class BuildTask:
 # ---------------------------------------------------------------------------
 
 class IndexManager:
-    """规则书索引生命周期管理。"""
+    """规则书/模组索引生命周期管理。
 
-    def __init__(self, config: RAGConfig, profile: Optional[BookProfile] = None):
+    content_type 决定其归属目录（rulebooks/modules），
+    便于后续扩展模组模块而保持规则书逻辑不变。
+    """
+
+    def __init__(self, config: RAGConfig, profile: Optional[BookProfile] = None,
+                 content_type: str = ContentType.RULEBOOK):
         self.config = config
         self.profile = profile
-        self._builder = IndexBuilder(config)
+        self.content_type = content_type
+        self._builder = IndexBuilder(config, content_type=content_type)
         self._tasks: Dict[str, BuildTask] = {}
 
     # ---- 管理面 ----
     def list_indexes(self) -> List[dict]:
-        """列出所有已建索引的规则书。"""
-        books = list_books(self.config)
+        """列出当前内容类型下所有已建索引的规则书/模组。"""
+        books = list_books(self.config, self.content_type)
         return [
             {
                 "name": name,
+                "type": info.get("type", self.content_type),
                 "chunks": info["chunks"],
                 "parents": info["parents"],
                 "dir": info["dir"],
@@ -69,15 +76,17 @@ class IndexManager:
         ]
 
     def get_book_info(self, book_name: str) -> Optional[dict]:
-        """查询某本规则书的信息。"""
-        books = list_books(self.config)
+        """查询某本规则书/模组的信息。"""
+        books = list_books(self.config, self.content_type)
         if book_name not in books:
             return None
         info = books[book_name]
         # 补充更多信息
-        book_dir = Path(self.config.index_dir) / info["dir"]
+        book_dir = self.config.book_index_dir(
+            self.content_type, info["dir"])
         return {
             "name": book_name,
+            "type": info.get("type", self.content_type),
             "chunks": info["chunks"],
             "parents": info["parents"],
             "dir": info["dir"],
@@ -86,30 +95,31 @@ class IndexManager:
         }
 
     def delete_index(self, book_name: str, delete_pdf: bool = True) -> bool:
-        """删除某本规则书的索引。
+        """删除某本规则书/模组的索引。
 
         Args:
             book_name: 规则书名
-            delete_pdf: 是否同时删除 data/ 中的源 PDF（默认 True）
+            delete_pdf: 是否同时删除源素材目录中的 PDF（默认 True）
 
         Returns:
             是否成功
         """
         import shutil
-        books = list_books(self.config)
+        books = list_books(self.config, self.content_type)
         if book_name not in books:
             return False
 
         # 删除索引目录
-        book_dir = Path(self.config.index_dir) / books[book_name]["dir"]
+        book_dir = self.config.book_index_dir(
+            self.content_type, books[book_name]["dir"])
         if book_dir.exists():
             shutil.rmtree(book_dir)
 
-        # 一并删除 data/ 中的源 PDF
+        # 一并删除源素材目录中的 PDF
         if delete_pdf:
             source_pdf = books[book_name].get("source_pdf", "")
             if not source_pdf:
-                # 兜底：旧索引未记录 source_pdf，尝试按书名匹配 data/ 下的 PDF
+                # 兜底：旧索引未记录 source_pdf，尝试按书名匹配源素材目录中的 PDF
                 source_pdf = self._find_pdf_by_book_name(book_name)
             if source_pdf:
                 pdf_path = Path(source_pdf)
@@ -121,22 +131,22 @@ class IndexManager:
 
         # 从元信息中移除
         del books[book_name]
-        meta_path = Path(self.config.index_dir) / "_books.json"
+        meta_path = self.config.index_subdir(self.content_type) / "_books.json"
         meta_path.write_text(json.dumps(books, ensure_ascii=False, indent=2),
                              encoding="utf-8")
         # 清理缓存（避免读到旧索引）
-        clear_retriever_cache(book_name)
+        clear_retriever_cache(book_name, self.content_type)
         return True
 
     def _find_pdf_by_book_name(self, book_name: str) -> str:
-        """按书名在 data/ 下查找对应的源 PDF（兜底逻辑）。
+        """按书名在源素材目录下查找对应的 PDF（兜底逻辑）。
 
-        优先匹配 data/{书名}.pdf；否则匹配文件名含书名的 PDF。
+        优先匹配 data/<内容类型>/{书名}.pdf；否则匹配文件名含书名的 PDF。
         """
-        data_dir = Path(self.config.data_dir)
+        data_dir = self.config.data_subdir(self.content_type)
         if not data_dir.exists():
             return ""
-        # 优先精确匹配 data/{书名}.pdf
+        # 优先精确匹配
         exact = data_dir / f"{book_name}.pdf"
         if exact.exists():
             return str(exact)
@@ -225,8 +235,8 @@ class IndexManager:
 
     # ---- 检索器 ----
     def load_retriever(self, book_name: str) -> Retriever:
-        """获取某本规则书的检索器（带缓存）。"""
-        return get_retriever(self.config, book_name)
+        """获取某本规则书/模组的检索器（带缓存）。"""
+        return get_retriever(self.config, book_name, self.content_type)
 
     def list_tasks(self) -> List[dict]:
         """列出所有构建任务。"""

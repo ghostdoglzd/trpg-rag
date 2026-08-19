@@ -9,7 +9,35 @@
 """
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Optional
+
+
+# ---------------------------------------------------------------------------
+# 内容类型：区分「规则书」与「模组」两类 RAG 素材
+# ---------------------------------------------------------------------------
+class ContentType:
+    """RAG 素材的内容类型，决定其在 data/ 与 faiss_index/ 下的存放子目录。
+
+    当前仓库已启用「规则书」，并为「模组」预留目录与能力接口。
+    """
+    RULEBOOK = "rulebook"      # 规则书 → data/rulebooks/ 与 faiss_index/rulebooks/
+    MODULE = "module"          # 模组   → data/modules/   与 faiss_index/modules/
+
+    # 内容类型 → data/ 下子目录名
+    _DATA_SUBDIR = {RULEBOOK: "rulebooks", MODULE: "modules"}
+    # 内容类型 → faiss_index/ 下子目录名
+    _INDEX_SUBDIR = {RULEBOOK: "rulebooks", MODULE: "modules"}
+
+    @classmethod
+    def data_subdir(cls, content_type: str) -> str:
+        """内容类型对应的 data/ 子目录名（如 "rulebooks"）。"""
+        return cls._DATA_SUBDIR.get(content_type, cls._DATA_SUBDIR[cls.RULEBOOK])
+
+    @classmethod
+    def index_subdir(cls, content_type: str) -> str:
+        """内容类型对应的 faiss_index/ 子目录名（如 "rulebooks"）。"""
+        return cls._INDEX_SUBDIR.get(content_type, cls._INDEX_SUBDIR[cls.RULEBOOK])
 
 
 @dataclass
@@ -80,10 +108,15 @@ class RetrievalConfig:
 
 @dataclass
 class RAGConfig:
-    """RAG 系统总配置（通用，不绑定具体规则书）。"""
-    # 路径
-    data_dir: str = "data"          # 规则书上传目录
-    index_dir: str = "faiss_index"  # 索引持久化目录（FAISS）
+    """RAG 系统总配置（通用，不绑定具体规则书）。
+
+    路径分层：
+      data_dir  / index_dir 为顶层根目录；
+      实际存放按内容类型分到子目录，如 data/rulebooks/、faiss_index/modules/。
+    """
+    # 路径（顶层根目录）
+    data_dir: str = "data"          # 素材根目录（含 rulebooks/ 与 modules/）
+    index_dir: str = "faiss_index"  # 索引根目录（含 rulebooks/ 与 modules/）
     # 子配置
     chunk: ChunkConfig = field(default_factory=ChunkConfig)
     embed: EmbedConfig = field(default_factory=EmbedConfig)
@@ -96,6 +129,19 @@ class RAGConfig:
         # 环境变量覆盖 API key（通用命名，不绑定特定平台，便于切换多模型/API 来源）
         self.embed.api_key = self.embed.api_key or os.getenv("EMBEDDING_API_KEY")
         self.llm.api_key = self.llm.api_key or os.getenv("LLM_API_KEY")
+
+    # ---- 目录解析（按内容类型）----
+    def data_subdir(self, content_type: str = ContentType.RULEBOOK) -> Path:
+        """某内容类型的素材目录，如 data/rulebooks/。"""
+        return Path(self.data_dir) / ContentType.data_subdir(content_type)
+
+    def index_subdir(self, content_type: str = ContentType.RULEBOOK) -> Path:
+        """某内容类型的索引根目录，如 faiss_index/rulebooks/。"""
+        return Path(self.index_dir) / ContentType.index_subdir(content_type)
+
+    def book_index_dir(self, content_type: str, safe_name: str) -> Path:
+        """某内容类型下、某本书的索引目录，如 faiss_index/rulebooks/<safe_name>/。"""
+        return self.index_subdir(content_type) / safe_name
 
     # ---- 规则书 profile 管理 ----
     def get_book_profile(self, book_name: str) -> BookProfile:

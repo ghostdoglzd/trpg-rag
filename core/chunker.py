@@ -23,6 +23,7 @@ class Chunk:
     section: Optional[str] = None  # 所属小节标题
     parent_id: Optional[str] = None  # 父文档 id（章节级 chunk）
     id: str = ""                   # 唯一 id（由 chunker 分配）
+    meta: dict = field(default_factory=dict)  # 额外元数据（模组等特殊内容类型用）
 
     @property
     def metadata(self) -> dict:

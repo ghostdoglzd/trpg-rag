@@ -1,0 +1,365 @@
+{
+  "book": "多索雷斯狂欢节pro",
+  "annotations": {
+    "SCENES-05_C01": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-04_C02": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-07_C03": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-06_C01": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-07_C01": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-07_C02": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-07_C04": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-07_C06": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-07_C05": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-07_C07": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-08_C01": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C13": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-08_C02": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C20": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-14_C01": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-14_C04": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-14_C02": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-14_C03": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C21": {
+      "expose_to_player": false,
+      "audience": "主持人",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-02_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-02_C02": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C03": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-09_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-03_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-02_C03": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-09_C03": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-09_C02": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-04_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C02": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C05": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-01_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C04": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C07": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C10": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C06": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C15": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C09": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C14": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C08": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C11": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C17": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C12": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C19": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C22": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C16": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-10_C18": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-11_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-11_C05": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-11_C04": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-12_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-11_C06": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-11_C07": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-11_C03": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-12_C03": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-11_C02": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-12_C04": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-12_C02": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-12_C05": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    },
+    "SCENES-13_C01": {
+      "expose_to_player": true,
+      "audience": "",
+      "conditions": [],
+      "note": ""
+    }
+  }
+}
