@@ -106,12 +106,18 @@ class BM25Index:
 # ---------------------------------------------------------------------------
 
 def _build_embeddings(embed_cfg: EmbedConfig):
-    """构建嵌入对象（惰性导入）。"""
+    """构建嵌入对象（惰性导入）。
+
+    在线 API 调用带超时（config.embed.timeout）与重试上限，避免首次
+    检索/网络抖动时无限阻塞请求线程（对应「首次 rule_retrieve 卡顿」排查）。
+    """
     from langchain_openai import OpenAIEmbeddings
     return OpenAIEmbeddings(
         model=embed_cfg.model,
         api_key=embed_cfg.api_key,
         base_url=embed_cfg.base_url,
+        request_timeout=getattr(embed_cfg, "timeout", 15.0),
+        max_retries=getattr(embed_cfg, "max_retries", 1),
     )
 
 

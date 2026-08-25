@@ -25,6 +25,18 @@ load_dotenv()
 
 from mcp.server.fastmcp import FastMCP
 
+# ---------------------------------------------------------------------------
+# 主线程预载重型模块（冷启动死锁修复，见维护报告 P0-1 复测）
+# 首次 import faiss 必须发生在主线程（本模块加载时）：
+# 若首次 import 发生在后台预热线程，而请求线程同时等待 threading.Lock，
+# Windows 上 LoadLibrary（Loader Lock）与锁等待会互锁，
+# 表现为「Loading faiss.」后卡死 ~60s → 冷启动首次 rule_retrieve 超时。
+# 预热线程/请求线程后续的 import 均为缓存命中，不再触发 DLL 并发加载。
+# （langchain_openai 为纯 Python 导入、无 DLL 加载，保持惰性以降低启动耗时；
+#   其首次调用发生在预热线程，实测不会触发 Loader Lock 互锁。）
+# ---------------------------------------------------------------------------
+import faiss  # noqa: F401
+
 from config import DEFAULT_CONFIG
 from service.index_manager import IndexManager
 from service.module_service import ModuleService
@@ -39,11 +51,96 @@ _module_service = ModuleService(DEFAULT_CONFIG)
 mcp = FastMCP("trpg-rag")
 
 
+# 后台预热（不阻塞 stdio 握手/首次请求；daemon 线程随进程退出）
+import threading as _threading
+
+# 预热状态（P3-1）：客户端可通过 rule_warmup_status 探测就绪后再发首查
+_WARMUP_STATE = {
+    "status": "running",   # running / done / failed
+    "started_at": "",
+    "finished_at": "",
+    "error": "",
+    "preloaded": [],       # [(content_type, book_name), ...]
+}
+_WARMUP_STATE_LOCK = _threading.Lock()
+
+
+def _log_warmup(msg: str) -> None:
+    """预热日志一律写 stderr：MCP stdio 的 stdout 只承载 JSON-RPC 报文。"""
+    print(f"[warmup] {msg}", file=sys.stderr, flush=True)
+
+
+def _warmup_indexes() -> None:
+    """启动预热：预加载所有已建索引的检索器，并预热 embedding 模型。
+
+    目的：首次 rule_retrieve 卡顿的根因是「冷启动时同步承担 faiss/embedding
+    加载成本」（embedding 为在线 API 调用，首次约 6-7s，网络慢时可放大到 30s+）。
+    进程启动后后台预加载，使请求到达时检索器与 embedding 已就绪，首次检索不再
+    承担冷启动成本。
+
+    并发安全：get_retriever 已加全局锁（P0-1），预热线程与请求线程冷启动
+    并发加载同一本书时只会构建一次，不会出现双加载互踩卡死。
+    """
+    import time as _t
+    from config import ContentType
+    from core.indexer import list_books
+    from core.retriever import get_retriever
+
+    with _WARMUP_STATE_LOCK:
+        _WARMUP_STATE["started_at"] = _t.strftime("%Y-%m-%d %H:%M:%S")
+        preloaded = _WARMUP_STATE["preloaded"]
+    try:
+        # 预加载规则书/模组检索器
+        for ct in (ContentType.RULEBOOK, ContentType.MODULE):
+            for name in list_books(DEFAULT_CONFIG, ct):
+                try:
+                    get_retriever(DEFAULT_CONFIG, name, ct)
+                    with _WARMUP_STATE_LOCK:
+                        preloaded.append((ct, name))
+                except Exception as e:
+                    _log_warmup(f"预加载 {ct}/{name} 失败: {e}")
+        # 预热 embedding：触发一次在线调用，建立连接复用
+        rule_books = list(list_books(DEFAULT_CONFIG, ContentType.RULEBOOK))
+        if rule_books:
+            try:
+                retriever = get_retriever(DEFAULT_CONFIG, rule_books[0],
+                                          ContentType.RULEBOOK)
+                retriever.embeddings.embed_query("预热")
+            except Exception as e:
+                _log_warmup(f"embedding 预热失败: {e}")
+        with _WARMUP_STATE_LOCK:
+            _WARMUP_STATE["status"] = "done"
+        _log_warmup(f"索引/embedding 预热完成（已预加载 {len(preloaded)} 本）")
+    except Exception as e:
+        with _WARMUP_STATE_LOCK:
+            _WARMUP_STATE["status"] = "failed"
+            _WARMUP_STATE["error"] = str(e)
+        _log_warmup(f"预热异常: {e}")
+    finally:
+        with _WARMUP_STATE_LOCK:
+            _WARMUP_STATE["finished_at"] = _t.strftime("%Y-%m-%d %H:%M:%S")
+
+
+_threading.Thread(target=_warmup_indexes, daemon=True).start()
+
+
 # ---- 管理工具 ----
 @mcp.tool()
 def rule_list_indexes() -> str:
     """列出所有已建索引的规则书，返回书名和 chunk 数。"""
     return json.dumps({"books": _manager.list_indexes()}, ensure_ascii=False)
+
+
+@mcp.tool()
+def rule_warmup_status() -> str:
+    """查询服务启动预热状态（P3-1 就绪信号）。参数: 无。
+    返回: status=running/done/failed, preloaded=已预加载的书籍列表,
+    started_at/finished_at=起止时间, error=预热错误信息(若有)。
+    客户端应等待 status=done 后再发首次 rule_retrieve，可替代盲等固定时长。"""
+    with _WARMUP_STATE_LOCK:
+        state = dict(_WARMUP_STATE)
+        state["preloaded"] = list(_WARMUP_STATE["preloaded"])
+    return json.dumps(state, ensure_ascii=False)
 
 
 @mcp.tool()

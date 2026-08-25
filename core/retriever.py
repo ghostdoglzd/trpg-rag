@@ -10,9 +10,17 @@
 """
 import json
 import re
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+
+# 预载 faiss（必须在模块加载阶段完成首次 import）。
+# 原因：faiss 的 DLL 加载（Loader Lock）若发生在后台线程、而另一线程（如 MCP
+# 请求线程）同时等待 threading.Lock，Windows 上会互锁 → 冷启动首查卡死。
+# 统一在 import 本模块时（通常为主线程）完成加载，后续 _load/_vector_search
+# 里的 import faiss 均为缓存命中，杜绝并发 DLL 加载窗口。
+import faiss  # noqa: F401
 
 from config import ContentType, RAGConfig, RetrievalConfig
 from core.indexer import (
@@ -166,6 +174,8 @@ class Retriever:
         self.config = config
         self.book_name = book_name
         self.content_type = content_type
+        # 惰性初始化锁：并发检索同实例时保护 embeddings/reranker 仅构建一次
+        self._init_lock = threading.Lock()
         self._load()
 
     def _load(self):
@@ -216,20 +226,22 @@ class Retriever:
 
     @property
     def embeddings(self):
-        if self._embeddings is None:
-            self._embeddings = _build_embeddings(self.config.embed)
-        return self._embeddings
+        with self._init_lock:
+            if self._embeddings is None:
+                self._embeddings = _build_embeddings(self.config.embed)
+            return self._embeddings
 
     @property
     def reranker(self):
-        if self._reranker is None:
-            self._reranker = Reranker(self.config)
-        return self._reranker
+        with self._init_lock:
+            if self._reranker is None:
+                self._reranker = Reranker(self.config)
+            return self._reranker
 
     # ---- 向量检索 ----
     def _vector_search(self, query: str, top_k: int) -> List[Tuple[str, float]]:
         import faiss
-        qv = _to_float32([self.embeddings.embed_query(query)])
+        qv = _to_float32([_embed_query_cached(self.embeddings, query)])
         faiss.normalize_L2(qv)
         D, I = self.index.search(qv, top_k)
         hits = []
@@ -508,11 +520,47 @@ class Retriever:
 
 
 # ---------------------------------------------------------------------------
+# 查询向量缓存（P2-1：避免相同查询反复调用在线 embedding API）
+# ---------------------------------------------------------------------------
+
+_QUERY_EMBED_CACHE: Dict[Tuple[str, str], list] = {}
+_QUERY_EMBED_LOCK = threading.Lock()
+_QUERY_EMBED_MAX = 256
+
+
+def _embed_query_cached(embeddings, query: str) -> list:
+    """带缓存的查询向量化：命中缓存则跳过在线 embedding 调用。
+
+    键 = (模型名, 查询文本)；容量有界（满则整体清空），避免内存无限增长。
+    读取用 dict 的原子 get；写入在锁内检查容量并赋值（并发安全）。
+    """
+    key = (getattr(embeddings, "model", ""), query)
+    hit = _QUERY_EMBED_CACHE.get(key)
+    if hit is not None:
+        return hit
+    vec = embeddings.embed_query(query)
+    with _QUERY_EMBED_LOCK:
+        if len(_QUERY_EMBED_CACHE) >= _QUERY_EMBED_MAX:
+            _QUERY_EMBED_CACHE.clear()
+        _QUERY_EMBED_CACHE[key] = vec
+    return vec
+
+
+def clear_query_embed_cache() -> None:
+    """清空查询向量缓存（重建索引/切换模型后可调用）。"""
+    with _QUERY_EMBED_LOCK:
+        _QUERY_EMBED_CACHE.clear()
+
+
+# ---------------------------------------------------------------------------
 # 便捷函数
 # ---------------------------------------------------------------------------
 
 # 缓存已加载的 Retriever（按 book_name），避免重复加载
 _retriever_cache: Dict[str, Retriever] = {}
+# 全局单实例锁（P0-1）：保证同一本书的 Retriever 只构建一次，
+# 避免「预热线程 + 请求线程」冷启动并发双加载竞态导致的卡死。
+_retriever_cache_lock = threading.Lock()
 
 
 def _cache_key(content_type: str, book_name: str) -> str:
@@ -522,11 +570,14 @@ def _cache_key(content_type: str, book_name: str) -> str:
 
 def get_retriever(config: RAGConfig, book_name: str,
                   content_type: str = ContentType.RULEBOOK) -> Retriever:
-    """获取（或缓存）某本规则书/模组的检索器。"""
+    """获取（或缓存）某本规则书/模组的检索器（线程安全，全局单实例）。"""
     key = _cache_key(content_type, book_name)
-    if key not in _retriever_cache:
-        _retriever_cache[key] = Retriever(config, book_name, content_type)
-    return _retriever_cache[key]
+    with _retriever_cache_lock:
+        retriever = _retriever_cache.get(key)
+        if retriever is None:
+            retriever = Retriever(config, book_name, content_type)
+            _retriever_cache[key] = retriever
+        return retriever
 
 
 def clear_retriever_cache(book_name: Optional[str] = None,
@@ -538,7 +589,8 @@ def clear_retriever_cache(book_name: Optional[str] = None,
         content_type: 内容类型（rulebook/module）。
         删除/重建某本规则书索引后，需清除其缓存，避免读到旧索引。
     """
-    if book_name is None:
-        _retriever_cache.clear()
-    else:
-        _retriever_cache.pop(_cache_key(content_type, book_name), None)
+    with _retriever_cache_lock:
+        if book_name is None:
+            _retriever_cache.clear()
+        else:
+            _retriever_cache.pop(_cache_key(content_type, book_name), None)

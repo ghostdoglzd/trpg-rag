@@ -155,9 +155,6 @@ class IndexManager:
             if book_name in pdf.stem:
                 return str(pdf)
         return ""
-        # 清理缓存（避免读到旧索引）
-        clear_retriever_cache(book_name)
-        return True
 
     # ---- 构建（异步）----
     def build_index(self, file_path: str, book_name: str) -> str:

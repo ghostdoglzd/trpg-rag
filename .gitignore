@@ -38,3 +38,6 @@ temp/
 faiss_index/
 *.db
 *.sqlite3
+
+# 文档
+docs/

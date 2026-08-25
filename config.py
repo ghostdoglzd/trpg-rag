@@ -81,6 +81,10 @@ class EmbedConfig:
     api_key: Optional[str] = None
     base_url: str = "https://api.siliconflow.cn/v1"
     batch_size: int = 64
+    # 在线 API 超时（秒）。检索时 embedding 是网络调用，加超时避免
+    # 首次/网络慢时无限阻塞请求线程（对应「首次检索卡顿」排查）。
+    timeout: float = 15.0
+    max_retries: int = 1                             # 网络失败重试次数（降低阻塞累积）
 
 
 @dataclass

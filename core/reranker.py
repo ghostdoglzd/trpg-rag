@@ -12,6 +12,7 @@
 from typing import List, Optional, Tuple
 
 import requests
+import sys
 
 from config import RAGConfig
 
@@ -76,5 +77,7 @@ class Reranker:
             return results
         except Exception as e:
             # 降级：reranker 失败时按原顺序返回候选，保证检索不中断
-            print(f"[Reranker 警告] 重排失败，使用原始顺序: {e}")
+            # 日志走 stderr：MCP stdio 的 stdout 只承载 JSON-RPC 报文
+            print(f"[Reranker 警告] 重排失败，使用原始顺序: {e}",
+                  file=sys.stderr, flush=True)
             return [(cid, 0.0) for cid, _ in candidates[:top_n]]

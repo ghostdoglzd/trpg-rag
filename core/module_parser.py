@@ -16,6 +16,7 @@
 """
 import json
 import re
+import sys
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -493,7 +494,9 @@ def _detect_llm(lines: List[Line], llm_cfg) -> ModuleDetection:
         quality = 0.5 if scenes else 0.0
         return ModuleDetection("llm", quality, scenes)
     except Exception as e:
-        print(f"[module_parser LLM 警告] 结构识别失败: {e}")
+        # 日志走 stderr：MCP stdio 的 stdout 只承载 JSON-RPC 报文
+        print(f"[module_parser LLM 警告] 结构识别失败: {e}",
+              file=sys.stderr, flush=True)
         return ModuleDetection("llm", 0.0, [])
 
 

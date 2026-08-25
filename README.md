@@ -215,6 +215,10 @@ curl "http://127.0.0.1:8000/indexes/tasks/<task_id>"
 python -m interfaces.mcp_server   # stdio 传输
 ```
 
+> 启动后会在后台**预热**：预加载所有已建索引的检索器 + 预热 embedding（在线 API，
+> 首次调用约 6~7s）。预热不阻塞握手，首次检索无需再承担冷启动成本。
+> embedding 调用带超时（`config.embed.timeout`，默认 15s），网络慢时不会无限阻塞。
+
 | 工具名 | 说明 | 参数 |
 |--------|------|------|
 | `rule_list_indexes` | 列出所有已建索引的规则书 | - |
