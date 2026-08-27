@@ -110,6 +110,40 @@ class RetrievalConfig:
     use_term_index: bool = False       # 是否启用术语索引增强
 
 
+# ---------------------------------------------------------------------------
+# 项目根目录与路径规范化
+# ---------------------------------------------------------------------------
+# config.py 位于项目根目录（TRPG-RAG/），以此为锚点推导项目根，
+# 使 data/、faiss_index/ 等相对目录的定位不再依赖「当前工作目录」（CWD）。
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+
+def resolve_project_path(p) -> Path:
+    """把传入路径解析为绝对路径。
+
+    相对路径一律基于 PROJECT_ROOT（项目根）解析，而非当前工作目录，
+    保证无论从何处调用/运行，指向的都是同一份文件。
+    """
+    path = Path(str(p).strip())
+    if path.is_absolute():
+        return path
+    return (PROJECT_ROOT / path)
+
+
+def to_project_rel_str(p) -> str:
+    """把路径转成规范的存储字符串（_books.json 中 source_pdf 的统一格式）。
+
+    统一为「相对项目根 + 正斜杠」：data/rulebooks/xxx.pdf 或
+    data/modules/<模组名>/xxx.pdf。
+    """
+    path = resolve_project_path(p)
+    try:
+        rel = path.resolve().relative_to(PROJECT_ROOT.resolve())
+    except ValueError:
+        return str(path).replace("\\", "/")
+    return rel.as_posix()
+
+
 @dataclass
 class RAGConfig:
     """RAG 系统总配置（通用，不绑定具体规则书）。
@@ -133,6 +167,12 @@ class RAGConfig:
         # 环境变量覆盖 API key（通用命名，不绑定特定平台，便于切换多模型/API 来源）
         self.embed.api_key = self.embed.api_key or os.getenv("EMBEDDING_API_KEY")
         self.llm.api_key = self.llm.api_key or os.getenv("LLM_API_KEY")
+        # 数据/索引目录：支持环境变量覆盖，并基于项目根绝对化，
+        # 使 data/、faiss_index/ 的定位与「当前工作目录」解耦。
+        self.data_dir = os.getenv("RAG_DATA_DIR", self.data_dir)
+        self.index_dir = os.getenv("RAG_INDEX_DIR", self.index_dir)
+        self.data_dir = str(resolve_project_path(self.data_dir))
+        self.index_dir = str(resolve_project_path(self.index_dir))
 
     # ---- 目录解析（按内容类型）----
     def data_subdir(self, content_type: str = ContentType.RULEBOOK) -> Path:

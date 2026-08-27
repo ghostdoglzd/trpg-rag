@@ -13,7 +13,7 @@ import threading
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from config import ContentType, RAGConfig
+from config import ContentType, RAGConfig, resolve_project_path
 from core.indexer import IndexBuilder, list_books, to_safe_dir_name
 from core.module_annotator import ModuleAnnotator
 from core.module_chunker import module_to_chunks
@@ -40,7 +40,7 @@ class ModuleService:
         self._annotators: Dict[str, ModuleAnnotator] = {}
         self._lock = threading.Lock()
         # 标注文件保存目录
-        self._annotation_root = Path(config.data_dir) / "_annotations"
+        self._annotation_root = resolve_project_path(config.data_dir) / "_annotations"
 
     # =====================================================================
     # 构建
@@ -70,6 +70,7 @@ class ModuleService:
             result 含 annotation 统计：{loaded, applied, total, warn}
         """
         try:
+            pdf_path = str(resolve_project_path(pdf_path))
             if not Path(pdf_path).exists():
                 return {"status": "failed", "error": f"文件不存在: {pdf_path}"}
             # 解析
@@ -150,11 +151,13 @@ class ModuleService:
         # 删除源 PDF
         if delete_pdf:
             source_pdf = books[book_name].get("source_pdf", "")
-            if source_pdf and Path(source_pdf).exists():
-                try:
-                    Path(source_pdf).unlink()
-                except Exception:
-                    pass
+            if source_pdf:
+                pdf_path = resolve_project_path(source_pdf)
+                if pdf_path.exists():
+                    try:
+                        pdf_path.unlink()
+                    except Exception:
+                        pass
         del books[book_name]
         meta_path = self.config.index_subdir(self.content_type) / "_books.json"
         meta_path.write_text(json.dumps(books, ensure_ascii=False, indent=2),
@@ -295,9 +298,12 @@ class ModuleService:
             if book_name not in self._annotators:
                 info = books[book_name]
                 source_pdf = info.get("source_pdf", "")
-                if not source_pdf or not Path(source_pdf).exists():
+                if not source_pdf:
                     return None
-                book = parse_module(source_pdf)
+                src_path = resolve_project_path(source_pdf)
+                if not src_path.exists():
+                    return None
+                book = parse_module(str(src_path))
                 ann = ModuleAnnotator(book)
                 # 加载已有标注
                 ann_path = self._annotation_root / f"{book_name}.json"

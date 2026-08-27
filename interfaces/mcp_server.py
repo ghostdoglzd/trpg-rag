@@ -37,7 +37,7 @@ from mcp.server.fastmcp import FastMCP
 # ---------------------------------------------------------------------------
 import faiss  # noqa: F401
 
-from config import DEFAULT_CONFIG
+from config import DEFAULT_CONFIG, resolve_project_path
 from service.index_manager import IndexManager
 from service.module_service import ModuleService
 from service.retrieve_service import RetrieveService
@@ -146,7 +146,7 @@ def rule_warmup_status() -> str:
 @mcp.tool()
 def rule_build_index(file_path: str, book_name: str) -> str:
     """上传规则书构建索引，返回 task_id。参数: file_path=PDF路径, book_name=规则书名。"""
-    if not Path(file_path).exists():
+    if not resolve_project_path(file_path).exists():
         return json.dumps({"error": f"文件不存在: {file_path}"})
     task_id = _manager.build_index(file_path, book_name)
     return json.dumps({"task_id": task_id, "status": "pending"})

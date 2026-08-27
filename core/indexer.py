@@ -24,7 +24,10 @@ from typing import List, Optional
 import numpy as np
 from rank_bm25 import BM25Okapi
 
-from config import ContentType, EmbedConfig, RAGConfig
+from config import (
+    ContentType, EmbedConfig, RAGConfig,
+    resolve_project_path, to_project_rel_str,
+)
 from core.chunker import Chunk, ChunkResult
 
 
@@ -47,6 +50,43 @@ def to_safe_dir_name(name: str) -> str:
     h = hashlib.md5(name.encode("utf-8")).hexdigest()[:10]
     base = ascii_part[:40] if ascii_part else "book"
     return f"{base}_{h}"
+
+
+def _safe_book_name(name: str) -> str:
+    """把书名转成安全的文件名（用于 data/ 下源 PDF 的落盘命名）。"""
+    return re.sub(r'[\\/:*?"<>|]', "_", name.strip())
+
+
+def normalize_source_pdf(config: RAGConfig, content_type: str,
+                         book_name: str, source_pdf: Optional[str]) -> str:
+    """把源 PDF 统一归档到项目的约定存储位置，返回规范的 source_pdf 字符串。
+
+    项目统一存储约定（_books.json 的 source_pdf 一律为相对项目根 + 正斜杠）：
+      规则书 → data/rulebooks/<原文件名>.pdf
+      模组   → data/modules/<书名>/<原文件名>.pdf
+
+    - 源文件已在约定位置：不动，直接返回规范路径；
+    - 源文件不在约定位置：移动（归档）到约定位置后再返回；
+    - 源文件不存在或为空：返回 ""。
+    """
+    if not source_pdf:
+        return ""
+    src = resolve_project_path(source_pdf)
+    if not src.exists():
+        return ""
+    data_root = resolve_project_path(config.data_dir)
+    if content_type == ContentType.MODULE:
+        dest_dir = data_root / "modules" / _safe_book_name(book_name)
+    else:
+        dest_dir = data_root / "rulebooks"
+    dest = dest_dir / src.name
+    if dest.resolve() != src.resolve():
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        if dest.exists():
+            dest.unlink()
+        import shutil
+        shutil.move(str(src), str(dest))
+    return to_project_rel_str(dest)
 
 
 # ---------------------------------------------------------------------------
@@ -151,6 +191,11 @@ class IndexBuilder:
             source_pdf: 源 PDF 路径（记录到元信息，供删除时清理原文）
         """
         import faiss
+
+        # 统一源 PDF 的存储位置（归档到 data/<内容类型>/ 约定目录），
+        # 保证 _books.json 记录的 source_pdf 与实际存储地址一致。
+        source_pdf = normalize_source_pdf(
+            self.config, self.content_type, book_name, source_pdf)
 
         book_dir = self._book_dir(book_name)
         book_dir.mkdir(parents=True, exist_ok=True)

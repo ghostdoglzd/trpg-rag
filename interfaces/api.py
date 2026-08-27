@@ -25,7 +25,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from config import DEFAULT_CONFIG
+from config import DEFAULT_CONFIG, resolve_project_path
 from service.index_manager import IndexManager
 from service.module_service import ModuleService
 from service.retrieve_service import RetrieveService
@@ -88,7 +88,7 @@ def book_info(book_name: str):
 
 @app.post("/indexes/build")
 def build_index(req: BuildRequest):
-    if not Path(req.file_path).exists():
+    if not resolve_project_path(req.file_path).exists():
         raise HTTPException(400, f"文件不存在: {req.file_path}")
     task_id = _manager.build_index(req.file_path, req.book_name)
     return {"task_id": task_id, "status": "pending"}

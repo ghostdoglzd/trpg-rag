@@ -3,7 +3,7 @@
   "annotations": {
     "SCENES-05_C01": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
@@ -15,49 +15,49 @@
     },
     "SCENES-07_C03": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-06_C01": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-07_C01": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-07_C02": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-07_C04": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-07_C06": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-07_C05": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-07_C07": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
@@ -75,7 +75,7 @@
     },
     "SCENES-08_C02": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
@@ -87,7 +87,7 @@
     },
     "SCENES-14_C01": {
       "expose_to_player": false,
-      "audience": "主持人",
+      "audience": "",
       "conditions": [],
       "note": ""
     },
@@ -154,7 +154,16 @@
     "SCENES-09_C03": {
       "expose_to_player": true,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "check_art",
+          "type": "check",
+          "desc": "源石技艺理论检定成功，识破舞台法术本质",
+          "skill": "源石技艺理论",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-09_C02": {
@@ -230,13 +239,13 @@
       "note": ""
     },
     "SCENES-10_C14": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-10_C08": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
       "conditions": [],
       "note": ""
@@ -284,81 +293,234 @@
       "note": ""
     },
     "SCENES-11_C01": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "noticed_sabotage",
+          "type": "check",
+          "desc": "玩家察觉赛车障碍物与多索雷斯队的不寻常",
+          "skill": "侦查",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-11_C05": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "stage2_night3",
+          "type": "stage",
+          "desc": "第二场夜晚，汉娜透露莱塔文娱真实目的",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-11_C04": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "cond_hanna_trust",
+          "type": "narrative",
+          "desc": "汉娜已向玩家透露辛嘉斯身世",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-12_C01": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "stage3_abduct",
+          "type": "stage",
+          "desc": "第三场开始，玩家被绑架",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-11_C06": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "hanna_trust",
+          "type": "narrative",
+          "desc": "与汉娜建立信任，第二场夜晚她主动倾诉身世",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-11_C07": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "cond_hanna_trust",
+          "type": "narrative",
+          "desc": "汉娜倾诉后的拍照纪念场景",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-11_C03": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "stage2_night2",
+          "type": "stage",
+          "desc": "第二场夜晚，汉娜透露身世真相",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-12_C03": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "stage3_escape",
+          "type": "stage",
+          "desc": "第三场，玩家逃脱仓库守卫",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-11_C02": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "hanna_trust",
+          "type": "narrative",
+          "desc": "与汉娜建立信任，第二场夜晚她主动倾诉身世",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-12_C04": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "stage3_ending",
+          "type": "stage",
+          "desc": "第三场结束，游艇上凯蒂斯自曝真实身份与动机，进入结局分支",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-12_C02": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
       "conditions": [],
       "note": ""
     },
     "SCENES-12_C05": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "stage3_end2",
+          "type": "stage",
+          "desc": "第三场结束，根据冠军归属选择结局分支",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     },
     "SCENES-13_C01": {
-      "expose_to_player": true,
+      "expose_to_player": false,
       "audience": "",
-      "conditions": [],
+      "conditions": [
+        {
+          "id": "ending",
+          "type": "stage",
+          "desc": "结局阶段，根据玩家选择的咖啡/冠军归属呈现结局",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
+      "note": ""
+    },
+    "SCENES-10_C24": {
+      "expose_to_player": false,
+      "audience": "",
+      "conditions": [
+        {
+          "id": "spot_tracker",
+          "type": "check",
+          "desc": "玩家意识到被跟踪并发现跟踪者是凯蒂斯",
+          "skill": "侦查",
+          "required_result": "",
+          "target": ""
+        }
+      ],
+      "note": ""
+    },
+    "SCENES-10_C25": {
+      "expose_to_player": false,
+      "audience": "",
+      "conditions": [
+        {
+          "id": "check_med",
+          "type": "check",
+          "desc": "医学鉴定成功，识破蕾娜伤口真相与止痛药",
+          "skill": "医学",
+          "required_result": "",
+          "target": ""
+        }
+      ],
+      "note": ""
+    },
+    "SCENES-10_C23": {
+      "expose_to_player": false,
+      "audience": "",
+      "conditions": [
+        {
+          "id": "stage1_hannah",
+          "type": "stage",
+          "desc": "第一场，汉娜因读取到玩家立场而充满戒备",
+          "skill": "",
+          "required_result": "",
+          "target": ""
+        }
+      ],
       "note": ""
     }
   }

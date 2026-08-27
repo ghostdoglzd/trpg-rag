@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from config import ContentType, RAGConfig
+from config import ContentType, RAGConfig, resolve_project_path
 from core.chunker import ChunkResult, chunk_book
 from core.indexer import IndexBuilder, list_books, to_safe_dir_name
 from core.pdf_loader import BookProfile, parse_pdf
@@ -122,7 +122,7 @@ class IndexManager:
                 # 兜底：旧索引未记录 source_pdf，尝试按书名匹配源素材目录中的 PDF
                 source_pdf = self._find_pdf_by_book_name(book_name)
             if source_pdf:
-                pdf_path = Path(source_pdf)
+                pdf_path = resolve_project_path(source_pdf)
                 try:
                     if pdf_path.exists():
                         pdf_path.unlink()
@@ -143,7 +143,7 @@ class IndexManager:
 
         优先匹配 data/<内容类型>/{书名}.pdf；否则匹配文件名含书名的 PDF。
         """
-        data_dir = self.config.data_subdir(self.content_type)
+        data_dir = resolve_project_path(self.config.data_subdir(self.content_type))
         if not data_dir.exists():
             return ""
         # 优先精确匹配
@@ -162,6 +162,7 @@ class IndexManager:
 
         上传规则书后调用此方法，后台线程解析->分块->建索引。
         """
+        file_path = str(resolve_project_path(file_path))
         task_id = uuid.uuid4().hex[:12]
         task = BuildTask(task_id=task_id, book_name=book_name, file_path=file_path)
         self._tasks[task_id] = task
@@ -205,6 +206,7 @@ class IndexManager:
         Returns:
             {"status": "done"|"failed", "result": dict|None, "error": str|None}
         """
+        file_path = str(resolve_project_path(file_path))
         task = BuildTask(
             task_id="sync", book_name=book_name, file_path=file_path,
             status="running",
